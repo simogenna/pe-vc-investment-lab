@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pevc"
+version = "0.1.0"
+description = "Private equity and venture capital investment lab: LBO, DCF, comps and VC decision models on a real take-private"
+authors = [{ name = "Simone Genna" }]
+license = { text = "MIT" }
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["numpy", "pandas", "scipy", "matplotlib", "openpyxl"]
+
+[project.optional-dependencies]
+app = ["streamlit", "plotly"]
+dev = ["pytest", "ruff"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100

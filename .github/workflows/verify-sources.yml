@@ -1,0 +1,41 @@
+name: verify-sources
+
+# Checks every SEC-sourced input of the case against the original filings.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "src/pevc/case_dnb.py"
+      - "src/pevc/sources.py"
+      - ".github/workflows/verify-sources.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -e .
+      - name: Verify figures against SEC filings
+        id: verify
+        run: python -m pevc.sources
+        continue-on-error: true
+      - name: Commit verification report
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/source_verification.md
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: update source verification [skip ci]"
+            git pull --rebase
+            git push
+          fi
+      - name: Fail if any figure is missing
+        if: steps.verify.outcome == 'failure'
+        run: exit 1
