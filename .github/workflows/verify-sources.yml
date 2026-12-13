@@ -1,14 +1,10 @@
 name: verify-sources
 
 # Checks every SEC-sourced input of the case against the original filings.
+# Manual only: SEC's fair-access rules often block cloud runners (HTTP 403).
+# From a personal machine, run `python -m pevc.sources` instead.
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - "src/pevc/case_dnb.py"
-      - "src/pevc/sources.py"
-      - ".github/workflows/verify-sources.yml"
 
 permissions:
   contents: write

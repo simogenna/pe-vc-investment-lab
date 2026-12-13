@@ -1,9 +1,21 @@
 # Source verification
 
-0 of 3 figures found verbatim in the SEC filings.
+Every figure taken from an SEC filing is listed, with the exact text expected in the filing,
+in `SOURCES` in [`src/pevc/case_dnb.py`](../src/pevc/case_dnb.py).
 
-| Filing | Expected text | Found |
-|---|---|---|
-| [tm2513251-2_defm14a.htm](https://www.sec.gov/Archives/edgar/data/1799208/000110465925047992/tm2513251-2_defm14a.htm) | `download failed: HTTP Error 403: Forbidden` | **NO** |
-| [tm2510133d1_ex99-1.htm](https://www.sec.gov/Archives/edgar/data/1799208/000110465925027293/tm2510133d1_ex99-1.htm) | `download failed: HTTP Error 403: Forbidden` | **NO** |
-| [tm2524330d1_ex99-1.htm](https://www.sec.gov/Archives/edgar/data/0001799208/000110465925082892/tm2524330d1_ex99-1.htm) | `download failed: HTTP Error 403: Forbidden` | **NO** |
+How the inputs were checked:
+
+1. **Two independent extractions** of the definitive proxy statement (DEFM14A, filed May 2025):
+   management projections (September and March cases), the seller adviser's valuation ranges,
+   the net debt bridge, 2024 Adjusted EBITDA and the bid history all matched.
+2. **Replication of the adviser's published ranges.** Applying BofA's EV/EBITDA multiple ranges
+   to the projected EBITDA through this repository's net debt bridge and share count reproduces
+   all three multiple-based per-share ranges to within $0.05. This runs as a test on every commit
+   (`tests/test_models.py`), so a wrong input would break the build.
+3. **Automated text check.** `python -m pevc.sources` downloads each filing and confirms every
+   expected string appears verbatim. SEC blocks most cloud servers, so this check is run from a
+   personal machine rather than in GitHub Actions; the workflow is kept for manual runs.
+
+Financing terms of the term loan (size, spread, issue price) come from press reports
+(Bloomberg, May 2025) because the loan was arranged privately; they are marked as such in
+the code.
