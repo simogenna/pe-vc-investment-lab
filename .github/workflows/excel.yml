@@ -1,0 +1,26 @@
+name: excel-model
+
+# Rebuilds the Excel model, recalculates every formula with LibreOffice and checks
+# the key outputs against the Python model.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "src/pevc/**"
+      - "scripts/verify_excel.py"
+      - ".github/workflows/excel.yml"
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install LibreOffice
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libreoffice-calc
+      - run: pip install -e .
+      - name: Excel vs Python
+        run: python scripts/verify_excel.py
