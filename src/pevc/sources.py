@@ -18,7 +18,7 @@ from pathlib import Path
 
 from pevc.case_dnb import SOURCES
 
-USER_AGENT = "pe-vc-investment-lab research simogenna@users.noreply.github.com"
+USER_AGENT = "Simone Genna simogenna@users.noreply.github.com"  # SEC format: name + email
 
 
 def to_text(raw: str) -> str:
@@ -31,7 +31,8 @@ def to_text(raw: str) -> str:
 
 def fetch(url: str) -> str:
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT,
-                                               "Accept-Encoding": "identity"})
+                                               "Accept-Encoding": "identity",
+                                               "Host": "www.sec.gov"})
     with urllib.request.urlopen(req, timeout=60) as resp:
         return resp.read().decode("utf-8", errors="replace")
 
@@ -39,7 +40,11 @@ def fetch(url: str) -> str:
 def verify(sources: dict[str, list[str]] = SOURCES) -> list[tuple[str, str, bool]]:
     rows = []
     for url, expected in sources.items():
-        text = to_text(fetch(url))
+        try:
+            text = to_text(fetch(url))
+        except OSError as exc:  # network or HTTP error: report it, do not crash
+            rows.append((url, f"download failed: {exc}", False))
+            continue
         rows += [(url, s, s in text) for s in expected]
         time.sleep(0.5)  # SEC fair-access limit is 10 requests per second
     return rows
